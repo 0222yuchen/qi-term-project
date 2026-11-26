@@ -71,17 +71,23 @@ def max_grid_error(target, poly, n_grid=20001):
 
 
 if __name__ == "__main__":
+    # 參數取自計劃書（暫定）：J = 1；主要實驗 h = 1、n ∈ {2, 4, 6}、t ∈ {1, 2, 4}；
+    # h 掃描固定 n = 4、t = 2，h ∈ {0.5, 1, 2}（h = 1 已含在主要實驗中）。
+    # LCU 正規化常數 α = (n-1)J + nh，τ = αt。
+    J = 1
+    cases = [(n, 1, t) for n in (2, 4, 6) for t in (1, 2, 4)] + [(4, 0.5, 2), (4, 2, 2)]
     print("d: 2*sum_{k>d}|J_k(tau)| <= eps 的最小整數；"
           "d_cos / d_sin: 依 parity 調整後的實際次數")
-    print(f"{'tau':>4} {'eps':>7} {'d':>4} {'d_cos':>6} {'d_sin':>6} "
+    print(f"{'n':>2} {'h':>4} {'t':>2} {'tau':>5} {'eps':>7} {'d':>4} {'d_cos':>6} {'d_sin':>6} "
           f"{'err_cos':>10} {'err_sin':>10} {'e*tau/2+ln(1/eps)':>18}")
-    for tau in [2, 4, 11, 22, 44]:
+    for n, h, t in cases:
+        tau = ((n - 1) * J + n * h) * t
         for eps in [1e-1, 1e-2, 1e-3]:
             d = degree_from_bessel(tau, eps)
             err_cos = max_grid_error(lambda x: np.cos(tau * x), truncated_cos(tau, d))
             err_sin = max_grid_error(lambda x: np.sin(tau * x), truncated_sin(tau, d))
             estimate = np.e * tau / 2 + np.log(1 / eps)
-            print(f"{tau:>4} {eps:>7.0e} {d:>4} {cos_degree(d):>6} {sin_degree(d):>6} "
+            print(f"{n:>2} {h:>4g} {t:>2} {tau:>5g} {eps:>7.0e} {d:>4} {cos_degree(d):>6} {sin_degree(d):>6} "
                   f"{err_cos:>10.3e} {err_sin:>10.3e} {estimate:>18.2f}")
             assert err_cos <= eps and err_sin <= eps
     print("所有情況的格點誤差皆 <= eps。")
