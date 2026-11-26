@@ -16,13 +16,14 @@ from scipy.special import jv
 
 def bessel_tail(tau, d_max):
     """回傳陣列 tail，其中 tail[d] = 2 Σ_{k>d} |J_k(τ)|，d = 0, ..., d_max。"""
-    # 當 k > |τ| 之後 |J_k(τ)| 隨 k 超指數遞減；加到該項 < 1e-17 為止。
+    # 尾部和不可能算無窮多項，所以先找一個截斷點 K
+
     K = d_max + 1
     while K <= abs(tau) or abs(jv(K, tau)) > 1e-17:
         K += 1
-    terms = 2 * np.abs(jv(np.arange(K + 1), tau))      # 2|J_k|, k = 0..K
-    suffix = np.cumsum(terms[::-1])[::-1]              # suffix[k] = Σ_{j≥k} 2|J_j|
-    return suffix[1:d_max + 2]                         # tail[d] = suffix[d+1]
+    terms = 2 * np.abs(jv(np.arange(K + 1), tau))      # 建立 2|J_k|, k = 0..K 的陣列
+    tail = np.cumsum(terms[1:][::-1])[::-1]   # 建立尾部和陣列 tail[d] = Σ_{k≥d+1} terms[k]
+    return tail[:d_max + 1]
 
 
 def degree_from_bessel(tau, eps):
