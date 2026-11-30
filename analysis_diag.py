@@ -1,12 +1,9 @@
-"""Exact time-evolution benchmark for Part C of the Ising model project."""
-
 import numpy as np
 from qiskit.quantum_info import SparsePauliOp
 from scipy.linalg import eigh, expm
 
 
 def ising_hamiltonian(n, coupling=1.0, field=1.0):
-    """Build the open-chain Hamiltonian in Qiskit's computational basis."""
     terms = [
         ("ZZ", [site, site + 1], -coupling)
         for site in range(n - 1)
@@ -16,12 +13,10 @@ def ising_hamiltonian(n, coupling=1.0, field=1.0):
 
 
 def reference_evolution(hamiltonian, time):
-    """Compute U_ref(t) = exp(-i H t), with hbar = 1."""
     return expm(-1j * hamiltonian * time)
 
 
 def operator_error(approximation, reference):
-    """Return the spectral norm of the difference between two operators."""
     return float(np.linalg.norm(approximation - reference, ord=2))
 
 
