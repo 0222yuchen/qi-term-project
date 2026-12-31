@@ -1,6 +1,6 @@
 # qi-term-project
 Trotter–Suzuki vs QSVT resource comparison on the 1D TFIM
-
+$$H = -J\sum_{k=1}^{n-1} Z_k Z_{k+1} - h\sum_{k=1}^{n} X_k$$
 ## 環境
 Python 3.13；`pip install numpy scipy pyqsp qiskit`（Qiskit 2.6.2、pyqsp 0.2.0）
 
